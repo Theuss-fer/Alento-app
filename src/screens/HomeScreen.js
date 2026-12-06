@@ -98,6 +98,11 @@ export default function HomeScreen({navigation}) {
         )}
       </TouchableOpacity>
       <Card
+        titulo="Devocional do dia"
+        sub="Reflexão e oração de hoje"
+        onPress={() => navigation.navigate('Devocional')}
+      />
+      <Card
         titulo="Ler a Bíblia"
         sub="Escolha um livro e um capítulo"
         onPress={() => navigation.navigate('Livros')}

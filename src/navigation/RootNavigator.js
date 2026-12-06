@@ -8,6 +8,7 @@ import LivrosScreen from '../screens/LivrosScreen';
 import TradicaoScreen from '../screens/TradicaoScreen';
 import CapitulosScreen from '../screens/CapitulosScreen';
 import LeituraScreen from '../screens/LeituraScreen';
+import DevocionalScreen from '../screens/DevocionalScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -36,6 +37,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Livros" component={LivrosScreen} />
           <Stack.Screen name="Capitulos" component={CapitulosScreen} />
           <Stack.Screen name="Leitura" component={LeituraScreen} />
+          <Stack.Screen name="Devocional" component={DevocionalScreen} />
         </>
       )}
     </Stack.Navigator>
