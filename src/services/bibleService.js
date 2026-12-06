@@ -38,34 +38,41 @@ async function buscarCapituloNaApi(versao, livroId, capitulo) {
     // cache ilegível: segue para a rede
   }
 
+  let resposta;
   try {
-    const resposta = await fetch(
+    resposta = await fetch(
       `${API_BASE}/verses/${versao.codigoApi}/${abrev}/${capitulo}`,
     );
-    if (!resposta.ok) {
-      return null;
-    }
-
-    const dados = await resposta.json();
-    if (!Array.isArray(dados?.verses) || dados.verses.length === 0) {
-      return null;
-    }
-
-    const versiculos = dados.verses.map((v) => ({
-      numero: v.number,
-      texto: v.text,
-    }));
-
-    try {
-      await AsyncStorage.setItem(chave, JSON.stringify(versiculos));
-    } catch (error) {
-      // não conseguiu guardar: o capítulo ainda aparece nesta vez
-    }
-
-    return versiculos;
   } catch (error) {
+    throw new Error('REDE');
+  }
+
+  if (resposta.status === 404) {
     return null;
   }
+  if (!resposta.ok) {
+    throw new Error('REDE');
+  }
+
+  let dados;
+  try {
+    dados = await resposta.json();
+  } catch (error) {
+    throw new Error('JSON');
+  }
+
+  const versiculos = dados.verses.map((v) => ({
+    numero: v.number,
+    texto: v.text,
+  }));
+
+  try {
+    await AsyncStorage.setItem(chave, JSON.stringify(versiculos));
+  } catch (error) {
+    // não conseguiu guardar: o capítulo ainda aparece nesta vez
+  }
+
+  return versiculos;
 }
 
 export async function getCapitulos(versaoId, livroId) {

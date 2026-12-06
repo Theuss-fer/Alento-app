@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View, ActivityIndicator} from 'react-native';
 import {useTradition} from '../context/TraditionContext';
 import {livrosDaTradicao} from '../data/livros';
-import {VERSOES} from '../data/versoes';
+import {getVersao} from '../data/versoes';
 import {getCapitulo, getCapitulos} from '../services/bibleService';
 import {colors, fonts, spacing, radius} from '../theme';
 import Screen from './Screen';
@@ -12,10 +12,12 @@ export default function LeituraScreen({navigation, route}) {
   const {tradicao, versaoId} = useTradition();
   const {livroId, capitulo: capituloInicial} = route.params;
   const livro = livrosDaTradicao(tradicao).find((item) => item.id === livroId);
-  const versao = VERSOES.find((item) => item.id === versaoId);
+  const versao = getVersao(versaoId);
   const [capitulos, setCapitulos] = useState([]);
   const [capitulo, setCapitulo] = useState(capituloInicial);
   const [versiculos, setVersiculos] = useState(undefined);
+  const [erro, setErro] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     let ativo = true;
@@ -37,9 +39,16 @@ export default function LeituraScreen({navigation, route}) {
     let ativo = true;
 
     async function carregarCapitulo() {
-      const resultado = await getCapitulo(versaoId, livroId, capitulo);
-      if (ativo) {
-        setVersiculos(resultado);
+      setErro(false);
+      try {
+        const resultado = await getCapitulo(versaoId, livroId, capitulo);
+        if (ativo) {
+          setVersiculos(resultado);
+        }
+      } catch (error) {
+        if (ativo) {
+          setErro(true);
+        }
       }
     }
 
@@ -47,7 +56,7 @@ export default function LeituraScreen({navigation, route}) {
     return () => {
       ativo = false;
     };
-  }, [capitulo, livroId, versaoId]);
+  }, [capitulo, livroId, tentativa, versaoId]);
 
   const idx = capitulos.indexOf(capitulo);
   const anterior = idx > 0 ? capitulos[idx - 1] : null;
@@ -60,7 +69,20 @@ export default function LeituraScreen({navigation, route}) {
       subtitulo={versao ? `${versao.nome} (${versao.sigla})` : ''}
       onBack={() => navigation.goBack()}
     >
-      {versiculos === undefined ? (
+      {erro ? (
+        <View>
+          <Text style={styles.aviso}>
+            Sem conexão. Verifique a internet e tente novamente.
+          </Text>
+          <TouchableOpacity
+            style={styles.botao}
+            accessibilityRole="button"
+            onPress={() => setTentativa((t) => t + 1)}
+          >
+            <Text style={styles.textoBotao}>Tentar de novo</Text>
+          </TouchableOpacity>
+        </View>
+      ) : versiculos === undefined ? (
         <ActivityIndicator size="large" color={colors.primary} />
       ) : versiculos === null ? (
         <Text style={styles.aviso}>Capítulo indisponível nesta versão.</Text>
@@ -79,6 +101,7 @@ export default function LeituraScreen({navigation, route}) {
           accessibilityRole="button"
           accessibilityLabel="Capítulo anterior"
           onPress={() => {
+            setErro(false);
             setVersiculos(undefined);
             setCapitulo(anterior);
           }}
@@ -91,6 +114,7 @@ export default function LeituraScreen({navigation, route}) {
           accessibilityRole="button"
           accessibilityLabel="Próximo capítulo"
           onPress={() => {
+            setErro(false);
             setVersiculos(undefined);
             setCapitulo(proximo);
           }}
