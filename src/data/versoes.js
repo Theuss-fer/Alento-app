@@ -4,6 +4,16 @@ export const TRADICOES = [
 ];
 
 export const VERSOES = [
+  {id: 'blivre', 
+    nome: 'Bíblia Livre', 
+    sigla: 'BLIVRE', 
+    tradicao: 'evangelica', 
+    fonte: 'api', 
+    codigoApi: 'blivre',
+    copyright:
+    'Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil (CC BY 3.0 BR).',
+  },
+
   {
     id: 'alm1911',
     nome: 'Almeida 1911',
@@ -23,14 +33,6 @@ export const VERSOES = [
     codigoApi: 'nvi',
     copyright:
       'Texto da Nova Versão Internacional: direitos da Biblica/Editora Vida. Conteúdo disponibilizado pela API.',
-  },
-  {
-    id: 'exemplo-evangelica',
-    nome: 'Versão de exemplo',
-    sigla: 'Exemplo',
-    tradicao: 'evangelica',
-    fonte: 'local',
-    copyright: 'Texto de exemplo. Substitua por uma versão com licença adequada.',
   },
   {
     id: 'exemplo-catolica',
